@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電流の性質</title>
+    <style>
+        :root {
+            --main-green: #e8f5e9;
+            --dark-green: #2e7d32;
+            --main-blue: #e3f2fd;
+            --dark-blue: #1565c0;
+            --accent-yellow: #fff9c4;
+            --text-color: #333;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+            background-color: #f1f8e9;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 25px;
+            padding: 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border: 4px solid var(--dark-green);
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--dark-blue);
+            font-size: 1.4rem;
+            margin: 0 0 10px 0;
+        }
+
+        .desc {
+            font-size: 0.9rem;
+            background: var(--main-blue);
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            font-weight: bold;
+        }
+
+        #quiz-area {
+            background: var(--main-green);
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+        }
+
+        #quiz-area:active {
+            transform: scale(0.98);
+        }
+
+        .animal-icon {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 2rem;
+            font-weight: bold;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .answer-box {
+            background: white;
+            color: #d32f2f;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: 2px solid #d32f2f;
+            display: none;
+        }
+
+        .btn-next {
+            background: var(--dark-blue);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px #0d47a1;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        .btn-next:active {
+            box-shadow: none;
+            transform: translateY(4px);
+        }
+
+        .counter {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>電流の性質/語句チェック</h1>
+    <div class="desc">次の問いに答えよ</div>
+
+    <div id="quiz-area" onclick="revealAnswer()">
+        <div id="animal" class="animal-icon">🐶</div>
+        <div id="q-text" class="question-text">問題読み込み中...</div>
+        <div id="a-text" class="answer-box"></div>
+    </div>
+
+    <button class="btn-next" onclick="nextQuestion()">次へ ➔</button>
+    <div id="count" class="counter"></div>
+</div>
+
+<script>
+    // CSVから抽出した全問題データ
+    const masterData = [
+        {q: "豆電球と乾電池を導線でつなぐと、電気が流れて明かりがつく。この電気の流れを何というか。", a: "電流"},
+        {q: "回路のようすを実物に近い形で表す図を何というか。", a: "実体配線図"},
+        {q: "回路を電気用図記号を用いて表す図を何というか。", a: "回路図"},
+        {q: "電源と電球などの負荷を導線でつなぎ、電流が流れるようにしたひとまわりの道すじを何というか。", a: "回路(電気回路)"},
+        {q: "電流の単位は何か。", a: "アンペア(A)"},
+        {q: "回路に流れる電流は、何極から出て何極に入る向きと決まっているか。", a: "＋極から出て－極に入る向き"},
+        {q: "電源(電池)が電流を流そうとするはたらきを何というか。", a: "電圧"},
+        {q: "豆電球を直列につないだ回路を何というか。", a: "直列回路"},
+        {q: "豆電球を並列につないだ回路を何というか。", a: "並列回路"},
+        {q: "電流計は、電流をはかりたい点にどのようにつなぐか。", a: "直列"},
+        {q: "電圧計は、電圧をはかりたい区間にどのようにつなぐか。", a: "並列"}
+    ];
+
+    let quizList = [];
+    let currentIndex = 0;
+    const animals = ["🐶", "🐱", "🐰", "🦊", "🐻", "🐼", "🐨", "🦁", "🐧"];
+
+    function shuffle() {
+        quizList = [...masterData].sort(() => Math.random() - 0.5);
+        currentIndex = 0;
+    }
+
+    function showQuiz() {
+        const q = quizList[currentIndex];
+        document.getElementById('q-text').innerText = q.q;
+        document.getElementById('a-text').innerText = "答え： " + q.a;
+        document.getElementById('a-text').style.display = 'none';
+        document.getElementById('animal').innerText = animals[Math.floor(Math.random() * animals.length)];
+        document.getElementById('count').innerText = `問題 ${currentIndex + 1} / ${quizList.length}`;
+    }
+
+    function revealAnswer() {
+        document.getElementById('a-text').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        if (document.getElementById('a-text').style.display === 'none') {
+            revealAnswer();
+            return;
+        }
+        
+        currentIndex++;
+        if (currentIndex < quizList.length) {
+            showQuiz();
+        } else {
+            alert("お疲れ様でした！全問終了です。最初から解き直しましょう！");
+            shuffle();
+            showQuiz();
+        }
+    }
+
+    // 初期化
+    shuffle();
+    showQuiz();
+</script>
+
+</body>
+</html>
